@@ -1,0 +1,26 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.pagination i {
+  margin-right: 8px;
+}
+
+.pagination button {
+  min-width: 42px;
+  height: 42px;
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: 700 16px var(--font-base);
+  cursor: pointer;
+}
+
+.pagination button:hover,
+.pagination button[aria-current] {
+  border-color: var(--color-text);
+}

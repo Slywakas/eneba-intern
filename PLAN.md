@@ -1,0 +1,62 @@
+# Project plan
+
+Requirements: [ASSIGNMENT.md](ASSIGNMENT.md).
+
+- **Received:** 2026-12-21 09:51
+- **Deadline:** 2026-12-28 09:51
+
+## Decisions
+
+| Topic | Choice | Status |
+| --- | --- | --- |
+| Backend | PHP 8.3, REST | Decided |
+| Database | SQLite | Decided |
+| Hosting | To be chosen | Postponed |
+| Backend framework | Laravel | Decided |
+| Frontend | React + TypeScript + Vite | Decided |
+| Payment | Simulated | Decided |
+| Language | English | Decided |
+| Brand | Own name and logo (Raktas), so the site is not mistaken for Eneba | Decided |
+| Covers | Generated from the title and two colours; real covers are copyrighted | Decided |
+
+### Hosting constraint to remember
+
+Accounts, orders and keys live in the SQLite file, so the host needs PHP and a disk that
+survives restarts and redeploys. Many free tiers have a temporary disk, where that data
+would be lost. When choosing a host, either find one with a persistent disk, use a hosted
+SQLite-compatible database, or accept a reset to seed data and state it openly in the
+README. Keep queries in the ORM or behind a small class so that the database can be swapped.
+
+## Scope (proposed)
+
+The assignment prefers a few features done extensively. All parts will work; the depth
+goes into two of them:
+
+1. **Search:** typo tolerance, partial names, suggestions while typing, sensible ranking.
+2. **Offers and checkout:** several sellers per product, limited key stock, a key can never
+   be sold twice, prices are always calculated on the server.
+
+Out of scope: seller accounts, admin panel, reviews, real payments, multiple
+languages, cashback, wishlist, sales pop-ups.
+
+## Data model (draft)
+
+- `users`
+- `products` (name, slug, type, platform, region, description, image)
+- `sellers` (name, rating)
+- `offers` (product, seller, price in cents, old price)
+- `product_keys` (offer, code, order item once sold)
+- `cart_items` (user, offer, quantity)
+- `orders`, `order_items` (price copied at the time of purchase)
+- `banners`, and data for the other homepage blocks
+
+## Order of work
+
+1. ✅ **Foundation:** backend and frontend projects, schema, seed data, tests running
+2. ✅ **Catalog:** store with filters and sorting, product page with offers
+3. **Homepage and search:** one endpoint and service per homepage block, typo-tolerant search
+4. **Accounts and purchase:** sign up, sign in, cart, payment, key delivery, order history
+5. **Styling:** compare every screen with eneba.com, mobile layout
+6. **Deployment:** host chosen and a first version online by 2026-12-26 at the latest
+7. **Submission:** README with justified scope, final chat logs, reply to the registration
+   email by the evening of 2026-12-27

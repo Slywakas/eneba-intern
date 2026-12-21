@@ -1,0 +1,77 @@
+<?php
+
+/*
+ * Demo catalogue. Each title becomes one product per listed edition ("platform:region").
+ * Titles belong to their publishers; prices, sellers and keys are invented.
+ *
+ * title | type | genre | retail price in cents | popularity | release date | cover colours | editions | description
+ */
+return [
+    ['Elden Ring', 'game', 'Action RPG', 5999, 98, '2022-02-25', '#1b1408', '#b8862f', ['steam:europe', 'steam:global', 'xbox:europe', 'playstation:europe'], 'Explore a vast open world, choose your own path and face demanding bosses in the Lands Between.'],
+    ['Minecraft: Java & Bedrock Edition', 'game', 'Sandbox', 2999, 100, '2011-11-18', '#2f5d1e', '#7fbf4d', ['microsoft:global', 'microsoft:europe'], 'Mine, craft and build anything you can imagine, alone or with friends.'],
+    ['Terraria', 'game', 'Sandbox', 975, 93, '2011-05-16', '#14507a', '#5fc36b', ['steam:global', 'gog:global'], 'Dig, fight and build in a two-dimensional world full of secrets.'],
+    ['Dying Light 2 Stay Human', 'game', 'Action', 5999, 88, '2022-02-04', '#20262b', '#c9402e', ['steam:global', 'playstation:europe', 'xbox:global'], 'Run across the rooftops of a city that belongs to the infected after dark.'],
+    ['Red Dead Redemption 2', 'game', 'Action', 5999, 97, '2018-10-26', '#3a0d0b', '#d8332a', ['rockstar:global', 'steam:global', 'xbox:europe'], 'Follow Arthur Morgan and the Van der Linde gang through the last days of the Wild West.'],
+    ['Grand Theft Auto V', 'game', 'Action', 2999, 99, '2013-09-17', '#123a2a', '#e08a2e', ['rockstar:global', 'xbox:global', 'playstation:europe'], 'Three criminals, one sprawling city and a series of heists that keep getting bigger.'],
+    ['Cyberpunk 2077', 'game', 'Action RPG', 5999, 95, '2020-12-10', '#1c1a00', '#f2e30d', ['gog:global', 'steam:global', 'xbox:europe', 'playstation:europe'], 'Become a mercenary in Night City, where your body is just another thing to upgrade.'],
+    ['The Witcher 3: Wild Hunt', 'game', 'Action RPG', 2999, 94, '2015-05-19', '#23272c', '#9aa5ad', ['gog:global', 'steam:global', 'nintendo:europe'], 'Track down the child of prophecy as monster hunter Geralt of Rivia.'],
+    ["Baldur's Gate 3", 'game', 'RPG', 5999, 96, '2023-08-03', '#2a0f33', '#b5653a', ['steam:global', 'gog:global', 'playstation:europe'], 'Gather your party for a story where every choice and every dice roll matters.'],
+    ['Hades', 'game', 'Roguelike', 2450, 84, '2020-09-17', '#3b0a14', '#f0672f', ['steam:global', 'epic:global', 'nintendo:europe'], 'Fight your way out of the Underworld, one attempt at a time.'],
+    ['Hollow Knight', 'game', 'Platformer', 1479, 86, '2017-02-24', '#0d1b2e', '#5d86b3', ['steam:global', 'gog:global', 'nintendo:europe'], 'Descend into a ruined kingdom of insects and heroes.'],
+    ['Stardew Valley', 'game', 'Simulation', 1399, 90, '2016-02-26', '#1e5a8a', '#8ccf5a', ['steam:global', 'nintendo:europe', 'xbox:global'], 'Take over an old farm, meet the locals and live at your own pace.'],
+    ['Back 4 Blood', 'game', 'Shooter', 5999, 58, '2021-10-12', '#1b0a0a', '#a81e1e', ['steam:europe', 'xbox:global'], 'Team up against hordes of the Ridden in a cooperative shooter.'],
+    ['EA Sports FC 24', 'game', 'Sports', 6999, 76, '2023-09-29', '#062b3f', '#2fd18b', ['steam:global', 'xbox:europe', 'playstation:europe'], 'Football with thousands of licensed players, clubs and leagues.'],
+    ['Rust', 'game', 'Survival', 3999, 85, '2018-02-08', '#2a1a14', '#cd4a2b', ['steam:global', 'steam:europe'], 'Survive the wilderness, the weather and above all the other players.'],
+    ['Forza Horizon 5', 'game', 'Racing', 6999, 87, '2021-11-09', '#5a1650', '#ff7a3d', ['microsoft:global', 'steam:global'], 'Drive hundreds of cars across the varied landscapes of Mexico.'],
+    ['Halo Infinite', 'game', 'Shooter', 5999, 61, '2021-12-08', '#10302a', '#6fa86a', ['microsoft:global', 'xbox:united_states'], 'Master Chief returns to face the Banished on a broken ringworld.'],
+    ['Sea of Thieves', 'game', 'Adventure', 3999, 79, '2018-03-20', '#06343d', '#2fb7a5', ['microsoft:global', 'steam:global'], 'Sail, fight and hunt for treasure with a crew of friends.'],
+    ['God of War', 'game', 'Action', 4999, 89, '2018-04-20', '#1f2b36', '#b33a2c', ['steam:global', 'playstation:europe'], 'Kratos and his son Atreus journey through the harsh realm of Norse gods.'],
+    ["Marvel's Spider-Man Remastered", 'game', 'Action', 5999, 86, '2022-08-12', '#0d1f55', '#d5202c', ['steam:global', 'epic:europe'], 'Swing through New York and balance the lives of Peter Parker and Spider-Man.'],
+    ['Ghost of Tsushima', 'game', 'Action', 5999, 88, '2020-07-17', '#2b1210', '#d9593d', ['steam:europe', 'playstation:europe'], 'Defend the island of Tsushima as one of its last surviving samurai.'],
+    ['The Legend of Zelda: Tears of the Kingdom', 'game', 'Adventure', 6999, 92, '2023-05-12', '#0f3b33', '#c2b04a', ['nintendo:europe', 'nintendo:united_states'], 'Explore the skies and depths of Hyrule and build your own way forward.'],
+    ['Mario Kart 8 Deluxe', 'game', 'Racing', 5999, 91, '2017-04-28', '#b3121d', '#f6b21b', ['nintendo:europe', 'nintendo:united_states'], 'Fast, funny kart racing for up to four players on one screen.'],
+    ['Animal Crossing: New Horizons', 'game', 'Simulation', 5999, 82, '2020-03-20', '#1c6e63', '#a5dba0', ['nintendo:europe'], 'Turn a deserted island into a home for you and your animal neighbours.'],
+    ["Sid Meier's Civilization VI", 'game', 'Strategy', 5999, 83, '2016-10-21', '#12305c', '#d8a53c', ['steam:global', 'epic:global'], 'Lead a civilization from the Stone Age to the stars, one more turn at a time.'],
+    ['Cities: Skylines', 'game', 'Simulation', 2799, 74, '2015-03-10', '#14466b', '#57b5d9', ['steam:global', 'steam:europe'], 'Plan roads, zones and services and watch your city come alive.'],
+    ['Factorio', 'game', 'Strategy', 3200, 81, '2020-08-14', '#2b2118', '#e0862d', ['steam:global', 'gog:global'], 'Automate everything, then automate the thing that automates it.'],
+    ['RimWorld', 'game', 'Strategy', 3199, 80, '2018-10-17', '#3b2a1c', '#c79a5b', ['steam:global'], 'Guide the survivors of a crash as they build a colony on a distant planet.'],
+    ['Resident Evil 4', 'game', 'Horror', 3999, 87, '2023-03-24', '#170d0d', '#8f2a22', ['steam:global', 'xbox:europe', 'playstation:europe'], "Agent Leon Kennedy searches for the president's missing daughter in a hostile village."],
+    ['Monster Hunter: World', 'game', 'Action RPG', 2999, 82, '2018-08-09', '#16382b', '#a8803f', ['steam:global', 'xbox:global'], 'Track enormous creatures and turn what they drop into better gear.'],
+    ['Dark Souls III', 'game', 'Action RPG', 5999, 84, '2016-04-12', '#15110f', '#c2551e', ['steam:global', 'steam:europe', 'xbox:europe'], 'Link the fire one last time in a dark world of punishing fights.'],
+    ['Sekiro: Shadows Die Twice', 'game', 'Action', 5999, 83, '2019-03-22', '#1d1414', '#bf5a2b', ['steam:europe', 'xbox:europe'], 'A one-armed shinobi seeks to rescue his master and take revenge.'],
+    ['Portal 2', 'game', 'Puzzle', 975, 85, '2011-04-19', '#123a5c', '#f08a24', ['steam:global'], 'Bend space with portals to escape the Aperture Science test chambers.'],
+    ['Left 4 Dead 2', 'game', 'Shooter', 975, 81, '2009-11-17', '#122014', '#6f9e3c', ['steam:global'], 'Four survivors, five campaigns and a great many zombies.'],
+    ["No Man's Sky", 'game', 'Survival', 5899, 78, '2016-08-12', '#4a1740', '#f2884b', ['steam:global', 'gog:global', 'xbox:global'], 'Explore a practically endless universe of generated planets.'],
+    ['Subnautica', 'game', 'Survival', 2999, 77, '2018-01-23', '#04283f', '#1fa3b8', ['steam:global', 'nintendo:europe'], 'Survive beneath the surface of an alien ocean.'],
+    ['Cuphead', 'game', 'Platformer', 1999, 79, '2017-09-29', '#5c2314', '#f0b94a', ['steam:global', 'gog:global', 'xbox:global'], 'Tough boss fights drawn in the style of 1930s cartoons.'],
+    ['Celeste', 'game', 'Platformer', 1999, 75, '2018-01-25', '#2a1f55', '#e0709c', ['steam:global', 'nintendo:europe'], 'Climb a mountain and face your own doubts in a precise platformer.'],
+    ['Disco Elysium', 'game', 'RPG', 3999, 80, '2019-10-15', '#1a2b33', '#d06b35', ['steam:global', 'gog:global'], 'Solve a murder as a detective who cannot remember his own name.'],
+    ['It Takes Two', 'game', 'Adventure', 3999, 84, '2021-03-26', '#17406b', '#ef9a3a', ['steam:global', 'xbox:europe', 'playstation:europe'], 'A cooperative adventure made strictly for two players.'],
+    ['Hogwarts Legacy', 'game', 'Action RPG', 5999, 88, '2023-02-10', '#1a2140', '#c79b3f', ['steam:global', 'xbox:europe', 'playstation:europe'], 'Attend Hogwarts in the 1800s and uncover a hidden truth.'],
+    ['Alan Wake 2', 'game', 'Horror', 4999, 73, '2023-10-27', '#0e1a24', '#b02a2a', ['epic:global'], 'A writer trapped in a nightmare tries to write his way out.'],
+
+    ['Elden Ring: Shadow of the Erdtree', 'dlc', 'Action RPG', 3999, 85, '2024-06-21', '#14110b', '#d1a94a', ['steam:europe', 'steam:global', 'xbox:europe'], 'Follow Miquella into the Land of Shadow. Requires the base game.'],
+    ['Cyberpunk 2077: Phantom Liberty', 'dlc', 'Action RPG', 2999, 82, '2023-09-26', '#2b0a0f', '#e23b3b', ['gog:global', 'steam:global', 'xbox:europe'], 'A spy thriller set in the district of Dogtown. Requires the base game.'],
+    ['The Witcher 3: Blood and Wine', 'dlc', 'Action RPG', 1999, 71, '2016-05-31', '#4a0d1c', '#d9a441', ['gog:global', 'steam:global'], 'One last contract in the sunny duchy of Toussaint. Requires the base game.'],
+    ['Civilization VI: Gathering Storm', 'dlc', 'Strategy', 3999, 64, '2019-02-14', '#0f2c4a', '#7fb2cf', ['steam:global'], 'Adds climate, natural disasters and new civilizations. Requires the base game.'],
+
+    ['Steam Wallet 5 EUR', 'gift_card', null, 500, 90, null, '#101d2c', '#3d8fc4', ['steam:europe'], 'Adds 5 EUR to a Steam Wallet.'],
+    ['Steam Wallet 10 EUR', 'gift_card', null, 1000, 92, null, '#101d2c', '#3d8fc4', ['steam:europe'], 'Adds 10 EUR to a Steam Wallet.'],
+    ['Steam Wallet 20 EUR', 'gift_card', null, 2000, 94, null, '#101d2c', '#3d8fc4', ['steam:europe'], 'Adds 20 EUR to a Steam Wallet.'],
+    ['Steam Wallet 50 EUR', 'gift_card', null, 5000, 86, null, '#101d2c', '#3d8fc4', ['steam:europe'], 'Adds 50 EUR to a Steam Wallet.'],
+    ['PlayStation Store 10 EUR', 'gift_card', null, 1000, 84, null, '#04206b', '#2f7fe0', ['playstation:europe'], 'Adds 10 EUR to a PlayStation Store account.'],
+    ['PlayStation Store 20 EUR', 'gift_card', null, 2000, 88, null, '#04206b', '#2f7fe0', ['playstation:europe'], 'Adds 20 EUR to a PlayStation Store account.'],
+    ['PlayStation Store 50 EUR', 'gift_card', null, 5000, 83, null, '#04206b', '#2f7fe0', ['playstation:europe'], 'Adds 50 EUR to a PlayStation Store account.'],
+    ['Xbox 10 EUR', 'gift_card', null, 1000, 78, null, '#0a3d0f', '#3fb549', ['xbox:europe'], 'Adds 10 EUR to a Microsoft account.'],
+    ['Xbox 25 EUR', 'gift_card', null, 2500, 77, null, '#0a3d0f', '#3fb549', ['xbox:europe'], 'Adds 25 EUR to a Microsoft account.'],
+    ['Nintendo eShop 25 EUR', 'gift_card', null, 2500, 80, null, '#7a0610', '#e8303c', ['nintendo:europe'], 'Adds 25 EUR to a Nintendo eShop account.'],
+    ['Roblox 800 Robux', 'gift_card', null, 999, 97, null, '#17181c', '#8b909c', ['roblox:global'], 'Adds 800 Robux to a Roblox account.'],
+    ['Roblox 2000 Robux', 'gift_card', null, 2499, 93, null, '#17181c', '#8b909c', ['roblox:global'], 'Adds 2000 Robux to a Roblox account.'],
+
+    ['Xbox Game Pass Ultimate 1 Month', 'subscription', null, 1799, 95, null, '#0b2e10', '#6bd13f', ['xbox:global', 'xbox:europe', 'xbox:united_states'], 'One month of access to a changing library of games on console, PC and cloud.'],
+    ['PlayStation Plus Essential 3 Months', 'subscription', null, 2499, 81, null, '#3b2a00', '#f5c21a', ['playstation:europe', 'playstation:united_kingdom'], 'Three months of online play and monthly games.'],
+    ['Nintendo Switch Online 12 Months', 'subscription', null, 1999, 82, null, '#8a0a12', '#ff5a4f', ['nintendo:europe', 'nintendo:united_states'], 'A year of online play and classic Nintendo games.'],
+
+    ['Windows 11 Pro', 'software', null, 25900, 89, '2021-10-05', '#06285e', '#36a3f0', ['microsoft:global'], 'A licence for one PC with the professional edition of Windows 11.'],
+    ['Microsoft Office 2021 Professional Plus', 'software', null, 43900, 79, '2021-10-05', '#5a1606', '#ef6a30', ['microsoft:global', 'microsoft:europe'], 'Word, Excel, PowerPoint and Outlook as a one-time purchase.'],
+];

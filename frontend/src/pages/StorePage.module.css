@@ -1,0 +1,50 @@
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.toolbar select {
+  padding: 4px;
+  border: 0;
+  background: var(--color-page);
+  color: inherit;
+  font: 700 16px/24px var(--font-base);
+  cursor: pointer;
+}
+
+.loading {
+  opacity: 0.6;
+}
+
+.toggle {
+  display: none;
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+
+  .toggle {
+    display: block;
+  }
+
+  .collapsed {
+    display: none;
+  }
+}

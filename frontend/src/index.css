@@ -1,0 +1,122 @@
+/* Colours measured on eneba.com; see DESIGN.md. */
+:root {
+  --color-page: #4618ac;
+  --color-section: #351183;
+  --color-panel: #5825cc;
+  --color-card: #1f0a4d;
+  --color-footer: #140633;
+  --color-accent: #fad318;
+  --color-mint: #63e3c2;
+  --color-region: #23c299;
+  --color-discount: #84e916;
+  --color-muted: #b3aac9;
+  --color-text: #ffffff;
+  --font-base: Metropolis, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: 400 16px/24px var(--font-base);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 38px;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+main.container {
+  flex: 1;
+  padding-block: 28px 64px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.button-outline {
+  display: inline-block;
+  padding: 9px 24px;
+  border: 1px solid var(--color-text);
+  background: none;
+  color: var(--color-text);
+  font: 700 16px/24px var(--font-base);
+  cursor: pointer;
+}
+
+.button-outline:hover {
+  background: var(--color-text);
+  color: var(--color-page);
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding-block: 48px;
+}
+
+.footer {
+  padding-block: 32px;
+  background: var(--color-footer);
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
