@@ -1,0 +1,17 @@
+.status {
+  padding: 3px 10px;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.paid {
+  color: var(--color-discount);
+}
+
+.pending {
+  color: var(--color-accent);
+}

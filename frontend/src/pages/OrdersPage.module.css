@@ -1,0 +1,36 @@
+.title {
+  margin-bottom: 24px;
+}
+
+.order {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.order > div {
+  flex: 1 1 260px;
+}
+
+.order a {
+  font-weight: 700;
+}
+
+/* The whole row opens the order. */
+.order a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.order:hover {
+  background: var(--color-panel);
+}
+
+.order > strong {
+  min-width: 80px;
+  font-size: 18px;
+  text-align: right;
+}

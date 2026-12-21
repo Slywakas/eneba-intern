@@ -124,8 +124,22 @@
   background: var(--color-section);
 }
 
-.offers li > :last-child {
+.offers li > :first-child {
+  flex: 1;
+}
+
+.offers li > :nth-child(2) {
   text-align: right;
+}
+
+.offers li > :last-child {
+  min-width: 150px;
+  padding-inline: 12px;
+  text-align: center;
+}
+
+.layout .inCart {
+  border-color: var(--color-mint);
 }
 
 .seller p {
@@ -176,6 +190,14 @@
 }
 
 @media (max-width: 560px) {
+  .offers li {
+    flex-wrap: wrap;
+  }
+
+  .offers li > :last-child {
+    flex-basis: 100%;
+  }
+
   .layout {
     grid-template-areas: 'cover' 'info' 'buy' 'details';
     grid-template-columns: minmax(0, 1fr);

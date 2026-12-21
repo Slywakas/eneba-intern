@@ -29,3 +29,9 @@ npm run dev
 ```
 
 Open http://localhost:5173. Tests: `php artisan test` in `backend/`.
+
+## Try a purchase
+
+Create an account with any made-up email address (nothing is sent to it), add an offer to the
+cart and choose one of the test cards. One is accepted and two are declined, to show how a
+failed payment looks. No real card details are asked for, and the keys do not activate anything.

@@ -24,9 +24,14 @@ class Offer extends Model
         return $this->belongsTo(Seller::class);
     }
 
+    public function keys(): HasMany
+    {
+        return $this->hasMany(ProductKey::class);
+    }
+
     public function availableKeys(): HasMany
     {
-        return $this->hasMany(ProductKey::class)->whereNull('sold_at');
+        return $this->keys()->available();
     }
 
     public function scopeInStock(Builder $query): void

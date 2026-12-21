@@ -1,0 +1,26 @@
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 160px;
+  align-content: center;
+  padding-block: 32px;
+}
+
+.categories a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border: 1px solid var(--color-panel);
+  background: var(--color-panel);
+  font-size: 14px;
+}
+
+.categories a:hover {
+  border-color: var(--color-mint);
+}
+
+.categories small {
+  color: #dcd8e6;
+}

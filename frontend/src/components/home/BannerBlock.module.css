@@ -1,0 +1,91 @@
+.banners {
+  display: grid;
+  grid-template-columns: 2.6fr 1fr 1fr 1fr;
+  min-height: 280px;
+}
+
+.banners a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px 20px;
+}
+
+.banners h2 {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 26px;
+}
+
+.banners p {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.banners span {
+  margin-top: auto;
+  padding: 7px 16px;
+  background: var(--color-accent);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.banners a:hover span {
+  background: #fff;
+}
+
+.banners a:first-child {
+  justify-content: center;
+  padding: 32px max(32px, calc((100vw - 1320px) / 2 + 32px));
+}
+
+.banners a:first-child h2 {
+  font-size: 42px;
+  line-height: 46px;
+}
+
+.banners a:first-child p {
+  max-width: 420px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.banners a:first-child span {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .banners {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .banners a:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .banners a:not(:first-child) {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .banners {
+    grid-template-columns: 1fr;
+  }
+
+  .banners a:first-child {
+    padding: 28px 16px;
+  }
+
+  .banners a:first-child h2 {
+    font-size: 32px;
+    line-height: 36px;
+  }
+
+  .banners a:not(:first-child) {
+    min-height: 0;
+    padding: 20px 16px;
+  }
+}

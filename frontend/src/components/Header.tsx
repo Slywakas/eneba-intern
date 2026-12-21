@@ -1,8 +1,11 @@
-import { type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { post } from '../lib/api'
 import { BRAND } from '../lib/brand'
+import { useCart } from '../lib/cart'
+import { session } from '../lib/session'
 import styles from './Header.module.css'
-import { SearchIcon } from './icons'
+import { CartIcon } from './icons'
+import SearchBox from './SearchBox'
 
 const LINKS = [
   { label: 'All products', to: '/store' },
@@ -14,15 +17,8 @@ const LINKS = [
 ]
 
 export default function Header() {
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const search = params.get('search') ?? ''
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const text = String(new FormData(event.currentTarget).get('search')).trim()
-    navigate(text ? `/store?${new URLSearchParams({ search: text })}` : '/store')
-  }
 
   return (
     <header>
@@ -34,21 +30,9 @@ export default function Header() {
           </svg>
           {BRAND}
         </Link>
-        <form role="search" className={styles.search} onSubmit={submit}>
-          <button type="submit" aria-label="Search">
-            <SearchIcon />
-          </button>
-          {/* The key resets the field when the search in the address changes. */}
-          <input
-            key={search}
-            name="search"
-            type="search"
-            maxLength={100}
-            defaultValue={search}
-            aria-label="Search products"
-            placeholder="Search for games, top-ups and more"
-          />
-        </form>
+        {/* The key resets the field when the search in the address changes. */}
+        <SearchBox key={search} initialText={search} />
+        <Account />
       </div>
       <nav className={styles.nav} aria-label="Categories">
         <div className={`container ${styles.links}`}>
@@ -60,5 +44,37 @@ export default function Header() {
         </div>
       </nav>
     </header>
+  )
+}
+
+function Account() {
+  const user = session.use()
+  const count = useCart().reduce((sum, item) => sum + item.quantity, 0)
+
+  async function signOut() {
+    try {
+      await post('/logout')
+      session.set(null)
+    } catch {
+      // Still signed in, and the header keeps showing that.
+    }
+  }
+
+  return (
+    <div className={styles.account}>
+      {user && (
+        <>
+          <Link to="/orders">My orders</Link>
+          <button type="button" title={`Signed in as ${user.email}`} onClick={signOut}>
+            Log out
+          </button>
+        </>
+      )}
+      {user === null && <Link to="/login">Log in</Link>}
+      <Link to="/cart" className={styles.cart} aria-label={`Cart, items: ${count}`}>
+        <CartIcon />
+        {count > 0 && <span>{count}</span>}
+      </Link>
+    </div>
   )
 }

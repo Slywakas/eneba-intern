@@ -35,3 +35,11 @@ export const GamepadIcon = ({ size = 34 }: Props) => (
     <path d="M8 9v4M6 11h4M15.500 11h.01M18 11h.01" />
   </svg>
 )
+
+export const CartIcon = ({ size = 26 }: Props) => (
+  <svg {...stroke} width={size} height={size}>
+    <path d="M2 4h3l3 11h10l3-8H6" />
+    <circle cx="9.5" cy="19.5" r="1.5" />
+    <circle cx="16.5" cy="19.5" r="1.5" />
+  </svg>
+)

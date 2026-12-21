@@ -15,12 +15,15 @@ const SORTS = [
   { value: 'newest', label: 'Newest first' },
 ]
 
+const RELEVANCE = { value: 'relevance', label: 'Most relevant' }
+
 /** The address bar holds all filters, so any store view can be shared or bookmarked. */
 export default function StorePage() {
   const [params, setParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { data, error, loading } = useApi<Catalog>(`/products?${params}`)
   const search = params.get('search')
+  const sorts = search ? [RELEVANCE, ...SORTS] : SORTS
 
   function update(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
@@ -75,10 +78,10 @@ export default function StorePage() {
             </p>
             <select
               aria-label="Sort by"
-              value={params.get('sort') ?? 'popular'}
+              value={params.get('sort') ?? sorts[0].value}
               onChange={(event) => update({ sort: event.target.value })}
             >
-              {SORTS.map((sort) => (
+              {sorts.map((sort) => (
                 <option key={sort.value} value={sort.value}>
                   {sort.label}
                 </option>

@@ -10,6 +10,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // One transaction: SQLite would otherwise write to disk after every insert.
-        DB::transaction(fn () => $this->call(CatalogSeeder::class));
+        DB::transaction(fn () => $this->call([CatalogSeeder::class, HomeSeeder::class]));
     }
 }

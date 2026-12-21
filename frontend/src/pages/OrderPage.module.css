@@ -1,0 +1,96 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.item {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.row a:hover {
+  color: var(--color-accent);
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--color-mint);
+  background: var(--color-card);
+}
+
+.key code {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.key button {
+  border: 0;
+  background: none;
+  color: var(--color-mint);
+  font: 700 14px var(--font-base);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.payment {
+  display: grid;
+  gap: 16px;
+}
+
+.payment fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.payment legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.payment label {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  background: var(--color-section);
+  cursor: pointer;
+}
+
+.payment label:has(:checked) {
+  border-color: var(--color-accent);
+}
+
+.payment input {
+  accent-color: var(--color-accent);
+}
+
+.payment small {
+  display: block;
+  color: #dcd8e6;
+}
+
+@media (max-width: 560px) {
+  .key {
+    padding-inline: 10px;
+  }
+
+  .key code {
+    font-size: 14px;
+  }
+}

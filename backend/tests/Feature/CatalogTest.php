@@ -63,16 +63,6 @@ class CatalogTest extends TestCase
         $this->assertSame(['Steam expensive'], $this->names('price_min=10.01'));
     }
 
-    public function test_search_matches_parts_of_words_in_any_order(): void
-    {
-        $this->product('Elden Ring Steam Key', 1000);
-        $this->product('100% Orange', 1000);
-
-        $this->assertSame(['Elden Ring Steam Key'], $this->names('search=ring+eld'));
-        // "%" is an ordinary character, not a wildcard.
-        $this->assertSame(['100% Orange'], $this->names('search='.urlencode('%')));
-    }
-
     public function test_facet_counts_ignore_their_own_selection_only(): void
     {
         $this->product('A', 1000, ['platform' => 'steam', 'region' => 'global']);

@@ -1,8 +1,9 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Cover from '../components/Cover'
 import { GamepadIcon, GlobeIcon, KeyIcon } from '../components/icons'
 import ProductCard from '../components/ProductCard'
 import { ApiError, type Offer, type ProductDetails, useApi } from '../lib/api'
+import { addToCart, MAX_ITEMS, useCart } from '../lib/cart'
 import { formatDate, formatNumber, formatPrice } from '../lib/format'
 import NotFoundPage from './NotFoundPage'
 import styles from './ProductPage.module.css'
@@ -60,6 +61,7 @@ export default function ProductPage() {
               <p className={styles.label}>Recommended offer</p>
               <Price offer={recommended} retail={product.retail_price_cents} large />
               <Seller offer={recommended} />
+              <BuyButtons offerId={recommended.id} />
             </>
           ) : (
             <>
@@ -80,6 +82,7 @@ export default function ProductPage() {
                   <li key={offer.id}>
                     <Seller offer={offer} />
                     <Price offer={offer} retail={product.retail_price_cents} />
+                    <AddToCart offerId={offer.id} />
                   </li>
                 ))}
               </ul>
@@ -157,5 +160,46 @@ function Price({ offer, retail, large }: { offer: Offer; retail: number; large?:
       )}
       <strong className={large ? styles.large : styles.price}>{formatPrice(offer.price_cents)}</strong>
     </div>
+  )
+}
+
+function BuyButtons({ offerId }: { offerId: number }) {
+  const navigate = useNavigate()
+
+  function buyNow() {
+    addToCart(offerId)
+    navigate('/cart')
+  }
+
+  return (
+    <>
+      <button type="button" className="button" onClick={buyNow}>
+        Buy now
+      </button>
+      <AddToCart offerId={offerId} />
+    </>
+  )
+}
+
+function AddToCart({ offerId }: { offerId: number }) {
+  const cart = useCart()
+
+  if (cart.some((item) => item.offerId === offerId)) {
+    return (
+      <Link to="/cart" className={`button-outline ${styles.inCart}`}>
+        In cart ✓
+      </Link>
+    )
+  }
+  const full = cart.length >= MAX_ITEMS
+  return (
+    <button
+      type="button"
+      className="button-outline"
+      disabled={full}
+      onClick={() => addToCart(offerId)}
+    >
+      {full ? 'Cart is full' : 'Add to cart'}
+    </button>
   )
 }

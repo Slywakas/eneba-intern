@@ -17,11 +17,13 @@ class CatalogService
 
     private const FACETS = ['type', 'platform', 'region', 'genre'];
 
+    public function __construct(private readonly SearchService $search) {}
+
     /** @param array<string, mixed> $filters validated by CatalogRequest */
     public function paginate(array $filters): LengthAwarePaginator
     {
         $query = $this->filtered($filters);
-        $this->sort($query, ProductSort::tryFrom($filters['sort'] ?? '') ?? ProductSort::Popular);
+        $this->sort($query, $this->sorting($filters), $filters['search'] ?? '');
 
         return $query->paginate(self::PER_PAGE);
     }
@@ -82,20 +84,34 @@ class CatalogService
             $query->where('stock.lowest_price_cents', '<=', (int) round($filters['price_max'] * 100));
         }
 
-        // Every word must appear somewhere in the name, in any order.
-        foreach (preg_split('/\s+/', trim($filters['search'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $word) {
-            $query->whereRaw("products.name like ? escape '\\'", ['%'.addcslashes($word, '%_\\').'%']);
+        if ($this->isSearching($filters)) {
+            $query->whereIntegerInRaw('products.id', $this->search->productIds($filters['search']));
         }
 
         return $query;
     }
 
-    private function sort(Builder $query, ProductSort $sort): void
+    private function isSearching(array $filters): bool
+    {
+        return trim($filters['search'] ?? '') !== '';
+    }
+
+    private function sorting(array $filters): ProductSort
+    {
+        $default = $this->isSearching($filters) ? ProductSort::Relevance : ProductSort::Popular;
+        $chosen = ProductSort::tryFrom($filters['sort'] ?? '') ?? $default;
+
+        // Relevance means nothing without a search, for example after clearing it.
+        return $chosen === ProductSort::Relevance ? $default : $chosen;
+    }
+
+    private function sort(Builder $query, ProductSort $sort, string $search): void
     {
         // Sold-out products go last, whatever the order.
         $query->orderByRaw('stock.lowest_price_cents is null');
 
         match ($sort) {
+            ProductSort::Relevance => $this->orderByRelevance($query, $search),
             ProductSort::Popular => $query->orderByDesc('products.popularity'),
             ProductSort::PriceAsc => $query->orderBy('stock.lowest_price_cents'),
             ProductSort::PriceDesc => $query->orderByDesc('stock.lowest_price_cents'),
@@ -105,6 +121,18 @@ class CatalogService
 
         // A unique last criterion keeps equal products from jumping between pages.
         $query->orderBy('products.id');
+    }
+
+    private function orderByRelevance(Builder $query, string $search): void
+    {
+        $ids = $this->search->productIds($search);
+        if ($ids === []) {
+            return;
+        }
+
+        // The ids are integers from our own database, so they are safe inside the expression.
+        $cases = array_map(fn (int $id, int $rank) => "when $id then $rank", $ids, array_keys($ids));
+        $query->orderByRaw('case products.id '.implode(' ', $cases).' end');
     }
 
     private function label(string $facet, string $value): string
