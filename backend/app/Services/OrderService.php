@@ -9,6 +9,8 @@ use App\Models\ProductKey;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,9 +25,13 @@ class OrderService
 {
     public const RESERVATION_MINUTES = 15;
 
+    /** After this many unpaid reservations within an hour the buyer has to wait. */
+    public const MAX_MISSED_PER_HOUR = 2;
+
     public function __construct(
         private readonly CartService $cart,
         private readonly SimulatedPayment $payment,
+        private readonly ReferralService $referrals,
     ) {}
 
     /**
@@ -35,6 +41,7 @@ class OrderService
     public function place(User $user, array $quantities, int $expectedTotalCents): Order
     {
         return $this->exclusively(function () use ($user, $quantities, $expectedTotalCents) {
+            $this->refuseAfterMissedPayments($user);
             // One unpaid order per buyer, otherwise anyone could hold the whole stock.
             $this->cancelUnpaid($user);
 
@@ -50,7 +57,8 @@ class OrderService
                 'number' => (string) Str::ulid(),
                 'status' => OrderStatus::Pending,
                 'total_cents' => $cart['total_cents'],
-                'expires_at' => now()->addMinutes(self::RESERVATION_MINUTES)->startOfSecond(),
+                'credit_cents' => min($this->referrals->balanceCents($user), $cart['total_cents']),
+                'expires_at' => $this->deadline($user, array_keys($quantities)),
             ]);
 
             foreach ($cart['lines'] as $line) {
@@ -61,8 +69,12 @@ class OrderService
         });
     }
 
-    /** Paying an already paid order changes nothing, so a repeated click is harmless. */
-    public function pay(Order $order, string $method): Order
+    /**
+     * Paying an already paid order changes nothing, so a repeated click is harmless.
+     *
+     * @param  string|null  $method  not needed when store credit covers everything
+     */
+    public function pay(Order $order, ?string $method): Order
     {
         return $this->exclusively(function () use ($order, $method) {
             $order->refresh(); // it may have changed before this transaction got the lock
@@ -76,12 +88,15 @@ class OrderService
 
             // A real provider would be called outside the transaction, which locks the
             // database, and would confirm the payment with a webhook.
-            $reference = $this->payment->charge($method, $order->total_cents);
+            $reference = $order->dueCents() > 0
+                ? $this->payment->charge($method, $order->dueCents())
+                : 'CREDIT';
 
             $order->update([
                 'status' => OrderStatus::Paid,
                 'paid_at' => now(),
                 'payment_reference' => $reference,
+                'referral_reward_cents' => $this->referrals->rewardFor($order),
             ]);
             $this->keysOf($order)->update(['sold_at' => now(), 'reserved_until' => null]);
 
@@ -104,6 +119,43 @@ class OrderService
         });
     }
 
+    /**
+     * Going back to the cart and checking out again does not restart the clock: while an
+     * earlier unpaid order with one of the same offers still has time left, that time is used.
+     *
+     * @param  list<int>  $offerIds
+     */
+    private function deadline(User $user, array $offerIds): Carbon
+    {
+        $earlier = $user->orders()
+            ->where('status', '!=', OrderStatus::Paid)
+            ->where('expires_at', '>', now())
+            ->whereHas('items', fn (Builder $query) => $query->whereIn('offer_id', $offerIds))
+            ->orderBy('expires_at')
+            ->first();
+
+        return $earlier?->expires_at ?? now()->addMinutes(self::RESERVATION_MINUTES)->startOfSecond();
+    }
+
+    /** Without this a buyer could reserve the same keys again each time the clock runs out. */
+    private function refuseAfterMissedPayments(User $user): void
+    {
+        // Orders that share a deadline are one reservation, and paying any of them settles it.
+        $missed = $user->orders()
+            ->whereBetween('expires_at', [now()->subHour(), now()])
+            ->orderByDesc('expires_at')
+            ->get()
+            ->groupBy(fn (Order $order) => $order->expires_at->timestamp)
+            ->reject(fn (Collection $orders) => $orders->contains('status', OrderStatus::Paid))
+            ->values();
+
+        if ($missed->count() >= self::MAX_MISSED_PER_HOUR) {
+            $freeAt = $missed[self::MAX_MISSED_PER_HOUR - 1]->first()->expires_at->addHour();
+            $minutes = max(1, (int) ceil(now()->diffInMinutes($freeAt)));
+            throw CheckoutException::conflict("You have left several orders unpaid. You can order again in $minutes min.");
+        }
+    }
+
     private function addItem(Order $order, array $line): void
     {
         $offer = $line['offer'];
@@ -122,7 +174,8 @@ class OrderService
         ]);
     }
 
-    private function cancelUnpaid(User $user): void
+    /** Frees the reserved keys of the user's unpaid order, if there is one. */
+    public function cancelUnpaid(User $user): void
     {
         foreach ($user->orders()->awaitingPayment()->get() as $order) {
             $this->keysOf($order)->update(['order_item_id' => null, 'reserved_until' => null]);

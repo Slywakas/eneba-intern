@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
@@ -33,6 +34,17 @@ Route::middleware('session')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/account', [AccountController::class, 'show']);
+        Route::get('/account/sessions', [AccountController::class, 'sessions']);
+        Route::delete('/account/sessions', [AccountController::class, 'endOtherSessions']);
+        Route::get('/account/referrals', [AccountController::class, 'referrals']);
+        // These check the current password, so guessing it is slowed down here too.
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::patch('/account', [AccountController::class, 'update']);
+            Route::put('/account/password', [AccountController::class, 'updatePassword']);
+            Route::delete('/account', [AccountController::class, 'destroy']);
+        });
+
         Route::get('/orders', [OrderController::class, 'index']);
         Route::post('/orders', [OrderController::class, 'store']);
         Route::get('/orders/{number}', [OrderController::class, 'show']);

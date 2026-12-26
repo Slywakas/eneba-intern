@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { post } from '../lib/api'
 import { BRAND } from '../lib/brand'
 import { useCart } from '../lib/cart'
 import { session } from '../lib/session'
@@ -51,24 +50,12 @@ function Account() {
   const user = session.use()
   const count = useCart().reduce((sum, item) => sum + item.quantity, 0)
 
-  async function signOut() {
-    try {
-      await post('/logout')
-      session.set(null)
-    } catch {
-      // Still signed in, and the header keeps showing that.
-    }
-  }
-
   return (
     <div className={styles.account}>
       {user && (
-        <>
-          <Link to="/orders">My orders</Link>
-          <button type="button" title={`Signed in as ${user.email}`} onClick={signOut}>
-            Log out
-          </button>
-        </>
+        <Link to="/account" title={`Signed in as ${user.email}`}>
+          My account
+        </Link>
       )}
       {user === null && <Link to="/login">Log in</Link>}
       <Link to="/cart" className={styles.cart} aria-label={`Cart, items: ${count}`}>

@@ -77,8 +77,12 @@ export type Order = {
   number: string
   status: 'pending' | 'paid' | 'cancelled' | 'expired'
   total_cents: number
+  /** Paid with store credit; the rest, due_cents, with a card. */
+  credit_cents: number
+  due_cents: number
   created_at: string
-  expires_at: string
+  /** Time left to pay; only while the order waits for payment. */
+  seconds_left?: number
   payment_methods?: { id: string; label: string; hint: string }[]
   items: {
     offer_id: number | null
@@ -91,6 +95,24 @@ export type Order = {
     /** Only on the order's own page, and empty until the order is paid. */
     keys?: string[]
   }[]
+}
+
+export type Account = {
+  member_since: string
+  paid_orders: number
+  keys: number
+  credit_cents: number
+}
+
+export type Device = { device: string; ip: string | null; last_active: string; current: boolean }
+
+export type Referrals = {
+  code: string
+  reward_percent: number
+  earned_cents: number
+  credit_cents: number
+  friends_count: number
+  friends: { name: string; joined_at: string; reward_cents: number }[]
 }
 
 export class ApiError extends Error {
@@ -127,10 +149,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /** Sends data. The token from the cookie proves that the request comes from this site. */
-export function post<T>(path: string, body: object = {}): Promise<T> {
+export function send<T>(
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+  path: string,
+  body: object = {},
+): Promise<T> {
   const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1] ?? ''
   return request<T>(path, {
-    method: 'POST',
+    method,
     body: JSON.stringify(body),
     headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) },
   })

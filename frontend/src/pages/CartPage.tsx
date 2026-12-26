@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Cover from '../components/Cover'
-import { type CartQuote, type Order, post, useApi } from '../lib/api'
+import { type CartQuote, type Order, send, useApi } from '../lib/api'
 import { MAX_QUANTITY, removeFromCart, setQuantity, useCart } from '../lib/cart'
 import { formatPrice } from '../lib/format'
 import { session } from '../lib/session'
@@ -57,7 +57,7 @@ export default function CartPage() {
     setFailure(null)
     try {
       const items = Object.fromEntries(lines.map((line) => [line.offer_id, line.quantity]))
-      const { data } = await post<{ data: Order }>('/orders', { items, total_cents })
+      const { data } = await send<{ data: Order }>('POST', '/orders', { items, total_cents })
       navigate(`/orders/${data.number}`)
     } catch (reason) {
       setFailure((reason as Error).message)

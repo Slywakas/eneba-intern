@@ -5,7 +5,7 @@ const LABELS: Record<Order['status'], string> = {
   pending: 'Waiting for payment',
   paid: 'Paid',
   cancelled: 'Cancelled',
-  expired: 'Reservation expired',
+  expired: 'Cancelled, not paid in time',
 }
 
 export default function OrderStatus({ status }: { status: Order['status'] }) {

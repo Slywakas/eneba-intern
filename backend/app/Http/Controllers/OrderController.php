@@ -35,9 +35,12 @@ class OrderController extends Controller
 
     public function pay(Request $request, string $number, OrderService $orders): OrderResource
     {
-        $method = $request->validate(['method' => ['required', Rule::in(SimulatedPayment::ids())]])['method'];
+        $order = $this->find($request, $number);
+        $data = $request->validate([
+            'method' => [Rule::requiredIf($order->dueCents() > 0), Rule::in(SimulatedPayment::ids())],
+        ]);
 
-        return $this->details($orders->pay($this->find($request, $number), $method));
+        return $this->details($orders->pay($order, $data['method'] ?? null));
     }
 
     /** Looks only among the user's own orders, so another person's order is simply not found. */

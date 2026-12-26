@@ -22,17 +22,7 @@
   white-space: nowrap;
 }
 
-.account button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.account a:hover,
-.account button:hover {
+.account a:hover {
   color: var(--color-accent);
 }
 

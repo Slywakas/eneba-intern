@@ -24,10 +24,12 @@ class OrderResource extends JsonResource
             'number' => $this->number,
             'status' => $status->value,
             'total_cents' => $this->total_cents,
+            'credit_cents' => $this->credit_cents,
+            'due_cents' => $this->dueCents(),
             'created_at' => $this->created_at->toIso8601String(),
-            'expires_at' => $this->expires_at->toIso8601String(),
+            'seconds_left' => $this->when($status === OrderStatus::Pending, fn () => $this->secondsLeft()),
             'payment_methods' => $this->when(
-                $status === OrderStatus::Pending,
+                $status === OrderStatus::Pending && $this->dueCents() > 0,
                 fn () => app(SimulatedPayment::class)->methods(),
             ),
             'items' => $this->items->map(fn (OrderItem $item) => [

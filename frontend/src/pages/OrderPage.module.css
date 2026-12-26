@@ -20,34 +20,18 @@
   color: var(--color-accent);
 }
 
-.key {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px dashed var(--color-mint);
-  background: var(--color-card);
-}
-
-.key code {
-  overflow-wrap: anywhere;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.key button {
-  border: 0;
-  background: none;
-  color: var(--color-mint);
-  font: 700 14px var(--font-base);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
 .payment {
   display: grid;
   gap: 16px;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--color-section);
+  font-size: 14px;
 }
 
 .payment fieldset {
@@ -83,14 +67,4 @@
 .payment small {
   display: block;
   color: #dcd8e6;
-}
-
-@media (max-width: 560px) {
-  .key {
-    padding-inline: 10px;
-  }
-
-  .key code {
-    font-size: 14px;
-  }
 }

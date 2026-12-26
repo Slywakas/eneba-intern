@@ -1,0 +1,12 @@
+.time {
+  color: var(--color-accent);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  /* Digits of equal width, so the time does not jump about. */
+  font-variant-numeric: tabular-nums;
+}
+
+.hurry {
+  color: #ffb3b3;
+}

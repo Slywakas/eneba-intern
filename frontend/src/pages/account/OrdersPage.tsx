@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import OrderStatus from '../components/OrderStatus'
-import { type Order, useApi } from '../lib/api'
-import { formatMoment, formatPrice } from '../lib/format'
+import OrderStatus from '../../components/OrderStatus'
+import { type Order, useApi } from '../../lib/api'
+import { formatMoment, formatPrice } from '../../lib/format'
 import styles from './OrdersPage.module.css'
 
 export default function OrdersPage() {
@@ -10,7 +10,7 @@ export default function OrdersPage() {
   if (error) {
     return (
       <section className="notice">
-        <h1>Your orders could not be loaded</h1>
+        <h2>Your orders could not be loaded</h2>
         <p>{error.message}</p>
       </section>
     )
@@ -19,7 +19,7 @@ export default function OrdersPage() {
   if (data.data.length === 0) {
     return (
       <section className="notice">
-        <h1>No orders yet</h1>
+        <h2>No orders yet</h2>
         <Link to="/store" className="button">
           Browse the store
         </Link>
@@ -29,7 +29,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1 className={styles.title}>My orders</h1>
+      <h2>My orders</h2>
       <ul className="rows">
         {data.data.map((order) => (
           <li key={order.number} className={styles.order}>

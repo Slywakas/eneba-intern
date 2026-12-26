@@ -82,6 +82,71 @@ class CheckoutTest extends TestCase
             ->assertJsonPath('data.items.0.keys', []);
     }
 
+    public function test_the_order_is_cancelled_exactly_when_the_countdown_ends(): void
+    {
+        $this->freezeSecond();
+        $offer = $this->offer(1000, 1);
+        $order = $this->place(User::factory()->create(), [$offer->id => 1], 1000)
+            ->assertJsonPath('data.seconds_left', 15 * 60)->json('data.number');
+
+        $this->travel(15 * 60 - 1)->seconds();
+        $this->getJson("/api/orders/$order")->assertJsonPath('data.status', 'pending')->assertJsonPath('data.seconds_left', 1);
+        $this->assertSame(0, $this->stock($offer));
+
+        $this->travel(1)->seconds();
+        $this->getJson("/api/orders/$order")->assertJsonPath('data.status', 'expired')->assertJsonMissingPath('data.seconds_left');
+        $this->assertSame(1, $this->stock($offer));
+        $this->pay($order)->assertConflict();
+    }
+
+    public function test_ordering_again_does_not_restart_the_countdown(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $offer = $this->offer(1000, 2);
+        $other = $this->offer(500, 1);
+        $this->place($user, [$offer->id => 1], 1000)->assertCreated();
+
+        $this->travel(10)->minutes();
+        $this->place($user, [$offer->id => 2], 2000)->assertCreated()->assertJsonPath('data.seconds_left', 5 * 60);
+        // Neither does a detour through a different product, which gets its own full time.
+        $this->place($user, [$other->id => 1], 500)->assertCreated()->assertJsonPath('data.seconds_left', 15 * 60);
+        $this->place($user, [$offer->id => 1], 1000)->assertCreated()->assertJsonPath('data.seconds_left', 5 * 60);
+    }
+
+    public function test_buyer_who_keeps_missing_the_payment_has_to_wait(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $offer = $this->offer(1000, 1);
+        foreach (range(1, 2) as $attempt) {
+            $this->place($user, [$offer->id => 1], 1000)->assertCreated();
+            $this->travel(15)->minutes();
+        }
+
+        // The first reservation ran out 15 minutes ago, so it is forgotten in 45.
+        $this->place($user, [$offer->id => 1], 1000)->assertConflict()
+            ->assertJsonPath('message', 'You have left several orders unpaid. You can order again in 45 min.');
+        $this->place(User::factory()->create(), [$offer->id => 1], 1000)->assertCreated();
+
+        $this->travel(45)->minutes();
+        $this->travel(1)->seconds();
+        $this->place($user, [$offer->id => 1], 1000)->assertCreated();
+    }
+
+    public function test_changing_the_cart_before_paying_is_not_a_missed_payment(): void
+    {
+        $user = User::factory()->create();
+        $offer = $this->offer(1000, 10);
+        foreach (range(1, 3) as $purchase) {
+            $this->place($user, [$offer->id => 1], 1000)->assertCreated();
+            $number = $this->place($user, [$offer->id => 2], 2000)->assertCreated()->json('data.number');
+            $this->pay($number)->assertOk();
+            $this->travel(16)->minutes();
+        }
+        $this->place($user, [$offer->id => 1], 1000)->assertCreated();
+    }
+
     public function test_declined_payment_can_be_retried(): void
     {
         $offer = $this->offer(1000, 1);

@@ -49,6 +49,7 @@ export default function SearchBox({ initialText }: { initialText: string }) {
 
   function handleKey(event: KeyboardEvent) {
     if (event.key === 'Escape') {
+      event.preventDefault() // the browser would also erase the text, which reopens the list
       close()
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()

@@ -1,0 +1,33 @@
+# One address for the website and the API, so the session cookie works without CORS.
+# Caddy obtains and renews the HTTPS certificate by itself.
+SITE_HOST {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	@backend path /api/* /up
+	handle @backend {
+		root * /srv/raktas/current/backend/public
+		php_fastcgi unix//run/php/php8.3-fpm.sock {
+			resolve_root_symlink
+		}
+	}
+
+	handle {
+		root * /srv/raktas/current/frontend
+		# File names in /assets contain a hash of the content, so they never go stale.
+		@assets path /assets/*
+		@pages not path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header @pages Cache-Control no-cache
+		# Every other path is a React route.
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CopyText from '../components/CopyText'
+import Countdown from '../components/Countdown'
 import OrderStatus from '../components/OrderStatus'
-import { ApiError, type Order, post, useApi } from '../lib/api'
+import { ApiError, type Order, send, useApi } from '../lib/api'
 import { removeFromCart } from '../lib/cart'
-import { formatMoment, formatPrice, formatTime } from '../lib/format'
+import { formatMoment, formatPrice } from '../lib/format'
 import NotFoundPage from './NotFoundPage'
 import styles from './OrderPage.module.css'
 
@@ -59,7 +61,7 @@ export default function OrderPage() {
                 <strong>{formatPrice(item.price_cents * item.quantity)}</strong>
               </div>
               {item.keys?.map((code) => (
-                <KeyCode key={code} code={code} />
+                <CopyText key={code} text={code} />
               ))}
               {order.status === 'paid' && item.platform && (
                 <p className="muted">Activate it on your {item.platform} account.</p>
@@ -71,15 +73,28 @@ export default function OrderPage() {
           <p className="total">
             Total <strong>{formatPrice(order.total_cents)}</strong>
           </p>
+          {order.credit_cents > 0 && (
+            <>
+              <p className="total">
+                Store credit <b>-{formatPrice(order.credit_cents)}</b>
+              </p>
+              <p className="total">
+                By card <b>{formatPrice(order.due_cents)}</b>
+              </p>
+            </>
+          )}
           {order.status === 'pending' && <Payment order={order} onChange={reload} />}
           {order.status === 'paid' && (
-            <Link to="/orders" className="button-outline">
+            <Link to="/account/orders" className="button-outline">
               All my orders
             </Link>
           )}
           {(order.status === 'expired' || order.status === 'cancelled') && (
             <>
-              <p>The keys are no longer reserved and nothing was charged.</p>
+              <p role="status">
+                {order.status === 'expired' && 'The time to pay ran out, so the order was cancelled. '}
+                The keys are back on sale and nothing was charged.
+              </p>
               <Link to="/cart" className="button">
                 Back to cart
               </Link>
@@ -97,11 +112,11 @@ function Payment({ order, onChange }: { order: Order; onChange: () => void }) {
 
   async function pay(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const method = new FormData(event.currentTarget).get('method')
+    const method = new FormData(event.currentTarget).get('method') ?? undefined
     setSending(true)
     setFailure(null)
     try {
-      await post(`/orders/${order.number}/payment`, { method })
+      await send('POST', `/orders/${order.number}/payment`, { method })
       removeFromCart(order.items.flatMap((item) => item.offer_id ?? []))
       onChange()
     } catch (reason) {
@@ -114,51 +129,38 @@ function Payment({ order, onChange }: { order: Order; onChange: () => void }) {
 
   return (
     <form className={styles.payment} onSubmit={pay}>
+      <div className={styles.timer}>
+        {/* At zero the server reports the order as cancelled, and this form disappears. */}
+        <Countdown seconds={order.seconds_left ?? 0} onEnd={onChange} />
+        <span>left to pay. After that the order is cancelled and the keys go back on sale.</span>
+      </div>
       <p className="muted">
-        This is a demo: no real money is charged. Choose a test card. Your keys are reserved until{' '}
-        <b>{formatTime(order.expires_at)}</b>.
+        {order.payment_methods
+          ? 'This is a demo: no real money is charged. Choose a test card.'
+          : 'Your store credit covers this order.'}
       </p>
-      <fieldset>
-        <legend>Payment method</legend>
-        {order.payment_methods?.map((method, index) => (
-          <label key={method.id}>
-            <input type="radio" name="method" value={method.id} defaultChecked={index === 0} />
-            <span>
-              <b>{method.label}</b>
-              <small>{method.hint}</small>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      {order.payment_methods && (
+        <fieldset>
+          <legend>Payment method</legend>
+          {order.payment_methods.map((method, index) => (
+            <label key={method.id}>
+              <input type="radio" name="method" value={method.id} defaultChecked={index === 0} />
+              <span>
+                <b>{method.label}</b>
+                <small>{method.hint}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {failure && (
         <p role="alert" className="error">
           {failure}
         </p>
       )}
       <button className="button" disabled={sending}>
-        {sending ? 'Paying…' : `Pay ${formatPrice(order.total_cents)}`}
+        {sending ? 'Paying…' : order.due_cents > 0 ? `Pay ${formatPrice(order.due_cents)}` : 'Get my keys'}
       </button>
     </form>
-  )
-}
-
-function KeyCode({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false)
-
-  function copy() {
-    // Without permission to use the clipboard the code can still be selected by hand.
-    navigator.clipboard?.writeText(code).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    )
-  }
-
-  return (
-    <div className={styles.key}>
-      <code>{code}</code>
-      <button type="button" onClick={copy}>
-        {copied ? 'Copied ✓' : 'Copy'}
-      </button>
-    </div>
   )
 }

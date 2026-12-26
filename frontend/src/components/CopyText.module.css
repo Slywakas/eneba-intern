@@ -1,0 +1,34 @@
+.frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--color-mint);
+  background: var(--color-card);
+}
+
+.frame code {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.frame button {
+  border: 0;
+  background: none;
+  color: var(--color-mint);
+  font: 700 14px var(--font-base);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .frame {
+    padding-inline: 10px;
+  }
+
+  .frame code {
+    font-size: 14px;
+  }
+}
