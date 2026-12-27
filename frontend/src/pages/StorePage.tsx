@@ -5,6 +5,7 @@ import Pagination from '../components/Pagination'
 import ProductCard from '../components/ProductCard'
 import { type Catalog, useApi } from '../lib/api'
 import { formatNumber } from '../lib/format'
+import { useTitle } from '../lib/head'
 import styles from './StorePage.module.css'
 
 const SORTS = [
@@ -23,6 +24,11 @@ export default function StorePage() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { data, error, loading } = useApi<Catalog>(`/products?${params}`)
   const search = params.get('search')
+  const type = data?.facets.type.find((option) => option.value === params.get('type'))
+  const heading = search
+    ? `Results for “${search}”`
+    : (type?.label ?? 'Games, gift cards, top-ups and more')
+  useTitle(heading)
   const sorts = search ? [RELEVANCE, ...SORTS] : SORTS
 
   function update(changes: Record<string, string>) {
@@ -35,9 +41,11 @@ export default function StorePage() {
     setParams(next)
   }
 
-  function openPage(page: number) {
-    update({ page: page > 1 ? String(page) : '' })
-    window.scrollTo(0, 0)
+  function linkToPage(page: number) {
+    const next = new URLSearchParams(params)
+    if (page > 1) next.set('page', String(page))
+    else next.delete('page')
+    return { search: next.toString() }
   }
 
   if (error) {
@@ -56,7 +64,7 @@ export default function StorePage() {
 
   return (
     <>
-      <h1>{search ? `Results for “${search}”` : 'Games, gift cards, top-ups and more'}</h1>
+      <h1>{heading}</h1>
       <div className={styles.layout}>
         <aside>
           <button
@@ -102,7 +110,7 @@ export default function StorePage() {
               </Link>
             </div>
           )}
-          <Pagination page={data.meta.current_page} lastPage={data.meta.last_page} onSelect={openPage} />
+          <Pagination page={data.meta.current_page} lastPage={data.meta.last_page} linkTo={linkToPage} />
         </section>
       </div>
     </>

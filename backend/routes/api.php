@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SearchController;
+use App\Services\Pages\Guide;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,8 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 
 Route::get('/search/suggestions', [SearchController::class, 'suggestions']);
+
+Route::get('/guide', fn (Guide $guide) => ['data' => $guide->html()]);
 
 Route::get('/home', [HomeController::class, 'index']);
 Route::get('/home/{key}', [HomeController::class, 'show']);

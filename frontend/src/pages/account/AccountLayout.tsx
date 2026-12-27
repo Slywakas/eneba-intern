@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { send } from '../../lib/api'
+import { useTitle } from '../../lib/head'
 import { session } from '../../lib/session'
 import { useSubmit } from '../../lib/useSubmit'
 import styles from './Account.module.css'
@@ -14,6 +15,7 @@ const TABS = [
 /** The account menu; the chosen page appears beside it. */
 export default function AccountLayout() {
   const user = session.use()
+  useTitle('My account')
   const signOut = useSubmit(async () => {
     await send('POST', '/logout')
     session.set(null) // RequireUser then shows the sign-in form

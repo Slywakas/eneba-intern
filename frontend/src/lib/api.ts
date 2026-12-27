@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { peekPreloaded, takePreloaded } from './preload'
 import { session, type User } from './session'
 
 type Option = { value: string; label: string }
@@ -175,13 +176,20 @@ type Result<T> = { path: string; data?: T; error?: Error }
  * next is loading, so lists do not flash empty between filter clicks. A null path loads nothing.
  */
 export function useApi<T>(path: string | null) {
-  const [result, setResult] = useState<Result<T> | null>(null)
+  const [result, setResult] = useState<Result<T> | null>(() => {
+    const data = path === null ? undefined : peekPreloaded(path)
+    return path !== null && data ? { path, data: data as T } : null
+  })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (path === null) return
     const controller = new AbortController()
-    request<T>(path, { signal: controller.signal })
+    const preloaded = takePreloaded(path) as T | undefined
+    const answer = preloaded
+      ? Promise.resolve(preloaded)
+      : request<T>(path, { signal: controller.signal })
+    answer
       .then((data) => setResult({ path, data }))
       .catch((error: Error) => {
         // An aborted request was replaced by a newer one, so it is not a failure.

@@ -1,0 +1,11 @@
+.guide {
+  max-width: 720px;
+}
+
+.guide h2 {
+  margin-block: 32px 8px;
+}
+
+.guide h1 {
+  margin-bottom: 12px;
+}

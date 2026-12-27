@@ -1,8 +1,9 @@
+import { Link, type To } from 'react-router-dom'
 import styles from './Pagination.module.css'
 
-type Props = { page: number; lastPage: number; onSelect: (page: number) => void }
+type Props = { page: number; lastPage: number; linkTo: (page: number) => To }
 
-export default function Pagination({ page, lastPage, onSelect }: Props) {
+export default function Pagination({ page, lastPage, linkTo }: Props) {
   if (lastPage <= 1) return null
 
   // First, last and the current page with its neighbours; a gap is shown as an ellipsis.
@@ -15,14 +16,15 @@ export default function Pagination({ page, lastPage, onSelect }: Props) {
       {pages.map((number, index) => (
         <span key={number}>
           {index > 0 && number - pages[index - 1] > 1 && <i>…</i>}
-          <button
-            type="button"
+          {/* Links, not buttons: search engines find the other pages through them. */}
+          <Link
+            to={linkTo(number)}
             aria-label={`Page ${number}`}
             aria-current={number === page ? 'page' : undefined}
-            onClick={() => onSelect(number)}
+            onClick={() => window.scrollTo(0, 0)}
           >
             {number}
-          </button>
+          </Link>
         </span>
       ))}
     </nav>

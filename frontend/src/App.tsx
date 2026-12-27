@@ -11,6 +11,7 @@ import ReferralsPage from './pages/account/ReferralsPage'
 import SecurityPage from './pages/account/SecurityPage'
 import AuthPage from './pages/AuthPage'
 import CartPage from './pages/CartPage'
+import GuidePage from './pages/GuidePage'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrderPage from './pages/OrderPage'
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/store" element={<StorePage />} />
           <Route path="/product/:slug" element={<ProductPage />} />
+          <Route path="/how-it-works" element={<GuidePage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" />} />

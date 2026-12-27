@@ -11,23 +11,27 @@ SITE_HOST {
 		-Server
 	}
 
-	@backend path /api/* /up
-	handle @backend {
+	# File names in /assets contain a hash of the content, so they never go stale.
+	handle /assets/* {
+		root * /srv/raktas/current/frontend
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	@images path /favicon.svg /logo.png /og-image.png
+	handle @images {
+		root * /srv/raktas/current/frontend
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Pages too: Laravel puts the title and content of each one into the HTML of the React
+	# app, because many robots do not run JavaScript.
+	handle {
 		root * /srv/raktas/current/backend/public
 		php_fastcgi unix//run/php/php8.3-fpm.sock {
 			resolve_root_symlink
+			try_files /index.php
 		}
-	}
-
-	handle {
-		root * /srv/raktas/current/frontend
-		# File names in /assets contain a hash of the content, so they never go stale.
-		@assets path /assets/*
-		@pages not path /assets/*
-		header @assets Cache-Control "public, max-age=31536000, immutable"
-		header @pages Cache-Control no-cache
-		# Every other path is a React route.
-		try_files {path} /index.html
-		file_server
 	}
 }

@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 /** Chooses the offer shown in the buy box at the top of the product page. */
 class OfferRecommender
 {
-    private const TRUSTED_RATING = 9.0;
+    public const TRUSTED_RATING = 9.0;
 
     /**
      * The cheapest offer from a well-rated seller. When there is no such seller, the

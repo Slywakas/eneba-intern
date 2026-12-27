@@ -5,6 +5,7 @@ import Countdown from '../components/Countdown'
 import OrderStatus from '../components/OrderStatus'
 import { ApiError, type Order, send, useApi } from '../lib/api'
 import { removeFromCart } from '../lib/cart'
+import { useTitle } from '../lib/head'
 import { formatMoment, formatPrice } from '../lib/format'
 import NotFoundPage from './NotFoundPage'
 import styles from './OrderPage.module.css'
@@ -15,6 +16,8 @@ export default function OrderPage() {
   const { data, error, loading, reload } = useApi<{ data: Order }>(
     `/orders/${encodeURIComponent(number)}`,
   )
+
+  useTitle('Order')
 
   if (loading) return <p role="status">Loading order…</p>
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />

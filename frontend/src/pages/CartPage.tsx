@@ -6,8 +6,10 @@ import { MAX_QUANTITY, removeFromCart, setQuantity, useCart } from '../lib/cart'
 import { formatPrice } from '../lib/format'
 import { session } from '../lib/session'
 import styles from './CartPage.module.css'
+import { useTitle } from '../lib/head'
 
 export default function CartPage() {
+  useTitle('Cart')
   const cart = useCart()
   const user = session.use()
   const navigate = useNavigate()

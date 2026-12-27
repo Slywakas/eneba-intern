@@ -4,6 +4,7 @@ import { GamepadIcon, GlobeIcon, KeyIcon } from '../components/icons'
 import ProductCard from '../components/ProductCard'
 import { ApiError, type Offer, type ProductDetails, useApi } from '../lib/api'
 import { addToCart, MAX_ITEMS, useCart } from '../lib/cart'
+import { useTitle } from '../lib/head'
 import { formatDate, formatNumber, formatPrice } from '../lib/format'
 import NotFoundPage from './NotFoundPage'
 import styles from './ProductPage.module.css'
@@ -13,6 +14,8 @@ export default function ProductPage() {
   const { data, error, loading } = useApi<{ data: ProductDetails }>(
     `/products/${encodeURIComponent(slug)}`,
   )
+
+  useTitle(loading ? undefined : data?.data.name)
 
   if (loading) return <p role="status">Loading product…</p>
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />

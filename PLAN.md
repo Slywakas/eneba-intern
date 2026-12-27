@@ -22,6 +22,7 @@ Requirements: [ASSIGNMENT.md](ASSIGNMENT.md).
 | Unpaid order | Keys are reserved for 15 minutes, shown as a countdown; then the order is cancelled and the keys are on sale again. One unpaid order per buyer. Ordering again does not restart the clock, and after 2 missed payments within an hour the buyer has to wait | Decided |
 | Referrals | Inviter earns 5% of a friend's first paid order as store credit, used by itself at the next order | Decided |
 | Deleting an account | Name, email and password are erased, the row and its orders stay as sales records | Decided |
+| Search engines | Laravel fills the first HTML of every page; only products, product types and the guide are indexed. Seller ratings are demo data, so they are not marked up as reviews | Decided |
 | Covers | Generated from the title and two colours; real covers are copyrighted | Decided |
 
 ### Hosting constraint to remember

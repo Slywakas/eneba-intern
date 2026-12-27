@@ -1,6 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import Field from '../components/Field'
 import { send } from '../lib/api'
+import { useTitle } from '../lib/head'
 import { session, type User } from '../lib/session'
 import { useSubmit } from '../lib/useSubmit'
 
@@ -19,6 +20,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     session.set(data)
   })
   const texts = TEXTS[mode]
+  useTitle(texts.title)
 
   // Also runs right after a successful sign-in, when the user appears in the session.
   if (user) return <Navigate to={state?.from ?? '/'} replace />

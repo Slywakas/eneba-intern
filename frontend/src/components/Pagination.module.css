@@ -10,17 +10,17 @@
   margin-right: 8px;
 }
 
-.pagination button {
+.pagination a {
+  display: inline-block;
   min-width: 42px;
   height: 42px;
   border: 1px solid transparent;
-  background: none;
-  color: inherit;
-  font: 700 16px var(--font-base);
-  cursor: pointer;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
 }
 
-.pagination button:hover,
-.pagination button[aria-current] {
+.pagination a:hover,
+.pagination a[aria-current] {
   border-color: var(--color-text);
 }

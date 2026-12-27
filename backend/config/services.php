@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    // The code from Google Search Console that proves who owns the site.
+    'google' => ['site_verification' => env('GOOGLE_SITE_VERIFICATION')],
+
 ];
