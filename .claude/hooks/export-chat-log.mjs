@@ -1,6 +1,6 @@
-// Claude Code hook (Stop + SessionEnd): exports the current session's transcript to
-// chat-logs/<date>_<time>_<session>.md. The file is rebuilt from the full transcript
-// every time, so each session owns exactly one file and re-running is always safe.
+// Claude Code hook (Stop + SessionEnd): exports the transcript of the session that built
+// the project to chat-logs/<date>_<time>_<session>.md. The file is rebuilt from the full
+// transcript every time, so re-running is always safe.
 //
 // Manual use: node .claude/hooks/export-chat-log.mjs <path-to-transcript.jsonl>
 
@@ -8,6 +8,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const LOGGED_SESSION = '1c423c02-7e67-4945-b7b1-3247d363e940';
+// The log ends with the last release of the site. Move this if the work continues.
+const LOG_UNTIL = '2026-12-27T12:19:00Z';
 const OUTPUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'chat-logs');
 // Prompts and responses are never shortened; only tool inputs and outputs are.
 const MAX_TOOL_CHARS = 3000;
@@ -17,6 +20,7 @@ const UNTRUNCATED_TOOLS = new Set(['AskUserQuestion']);
 // The repository is submitted for review, so strip what must not be published.
 // This is a safety net for common formats, not a guarantee: review before pushing.
 const REDACTIONS = [
+  [/^\?\? chat-logs\/.*\n?/gm, ''],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED KEY]'],
   [/\b(?:sk|pk|rk|whsec)[-_][A-Za-z0-9_-]{16,}/g, '[REDACTED KEY]'],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|AKIA[A-Z0-9]{16})/g, '[REDACTED KEY]'],
@@ -58,7 +62,7 @@ function toolText(text, toolName) {
   return `${clean.slice(0, MAX_TOOL_CHARS)}\n… (${clean.length - MAX_TOOL_CHARS} more characters omitted)`;
 }
 
-function render(entries, sessionId, lastAssistantMessage) {
+function render(entries, sessionId) {
   const results = new Map();
   for (const entry of entries) {
     if (entry.type !== 'user' || !Array.isArray(entry.message?.content)) continue;
@@ -69,7 +73,6 @@ function render(entries, sessionId, lastAssistantMessage) {
 
   const sections = [];
   let speaker = null;
-  let lastAssistantText = '';
 
   const add = (who, timestamp, body) => {
     if (who !== speaker) {
@@ -104,8 +107,7 @@ function render(entries, sessionId, lastAssistantMessage) {
     } else if (entry.type === 'assistant' && Array.isArray(content)) {
       for (const block of content) {
         if (block.type === 'text' && block.text.trim()) {
-          lastAssistantText = block.text.trim();
-          add('Assistant', entry.timestamp, redact(lastAssistantText));
+          add('Assistant', entry.timestamp, redact(block.text.trim()));
         } else if (block.type === 'tool_use') {
           const result = results.get(block.id);
           const parts = [
@@ -119,12 +121,6 @@ function render(entries, sessionId, lastAssistantMessage) {
         }
       }
     }
-  }
-
-  // The final message may not have reached the transcript yet when Stop fires.
-  const finalText = lastAssistantMessage?.trim();
-  if (finalText && finalText !== lastAssistantText) {
-    add('Assistant', new Date().toISOString(), redact(finalText));
   }
 
   const { date, time } = localTime(entries.find((e) => e.timestamp).timestamp);
@@ -143,6 +139,8 @@ function render(entries, sessionId, lastAssistantMessage) {
 const manualPath = process.argv[2];
 const input = manualPath ? { transcript_path: manualPath } : JSON.parse(readFileSync(0, 'utf8'));
 const sessionId = input.session_id ?? basename(input.transcript_path, '.jsonl');
+if (sessionId !== LOGGED_SESSION) process.exit(0);
+
 const entries = readFileSync(input.transcript_path, 'utf8')
   .split('\n')
   .flatMap((line) => {
@@ -151,10 +149,11 @@ const entries = readFileSync(input.transcript_path, 'utf8')
     } catch {
       return []; // blank line, or one still being written
     }
-  });
+  })
+  .filter((e) => !e.timestamp || new Date(e.timestamp) < new Date(LOG_UNTIL));
 
 if (entries.some((e) => e.timestamp)) {
-  const log = render(entries, sessionId, input.last_assistant_message);
+  const log = render(entries, sessionId);
   if (log.hasUserPrompt) {
     mkdirSync(OUTPUT_DIR, { recursive: true });
     writeFileSync(join(OUTPUT_DIR, log.fileName), log.markdown);
